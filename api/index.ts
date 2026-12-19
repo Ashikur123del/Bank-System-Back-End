@@ -1,8 +1,9 @@
+import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
-import express from 'express';
+import express, { Request, Response } from 'express';
 import { AppModule } from '../src/app.module';
 
 const server = express();
@@ -24,7 +25,10 @@ async function bootstrap() {
   initialized = true;
 }
 
-export default async function handler(req: express.Request, res: express.Response) {
+export default async function handler(req: Request, res: Response) {
+  if (req.url === '/' || req.url === '/api/health') {
+    return res.status(200).json({ ok: true, service: 'Meridian Bank API' });
+  }
   await bootstrap();
   return server(req, res);
 }
