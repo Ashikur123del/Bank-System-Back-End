@@ -28,7 +28,7 @@ async function bootstrap() {
 export default async function handler(req: Request, res: Response) {
   const origin = req.headers.origin;
   const allowedOrigins = process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(',').map((s) => s.trim())
+    ? process.env.FRONTEND_URL.split(',').map((s) => s.trim().replace(/\/+$/, ''))
     : [];
 
   if (origin && (allowedOrigins.length === 0 || allowedOrigins.includes(origin))) {
