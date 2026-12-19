@@ -11,17 +11,16 @@ const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 
 @Injectable()
 export class AuthService {
-  constructor(private users: UsersService, private jwt: JwtService, private cfg: ConfigService) {}
+  constructor(private users: UsersService, private jwt: JwtService, private cfg: ConfigService) { }
 
   async login(email: string, password: string) {
     const user = await this.users.findByEmail(email);
-    // Same message for unknown email and wrong password (no account enumeration)
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Incorrect email or password');
     if (user.status !== UserStatus.ACTIVE) throw new ForbiddenException(`This account is ${user.status.toLowerCase()}. Contact the bank.`);
     return this.issue(user);
   }
 
-  /** Refresh-token rotation: each refresh token works once. Reuse of an old one revokes the session. */
+
   async refresh(token?: string) {
     if (!token) throw new UnauthorizedException('Session expired');
     let payload: { sub: string };
